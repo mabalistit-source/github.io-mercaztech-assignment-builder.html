@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בונה המטלות החכם – מרכז טק</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --surface2: #f8f9fb;
+    --border: #e2e5ea;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+    --accent: #7c3aed;
+    --accent-light: #a78bfa;
+    --accent-bg: #f5f3ff;
+    --accent-text: #5b21b6;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --teal-text: #115e59;
+    --orange: #ea580c;
+    --orange-bg: #fff7ed;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.12), 0 4px 10px -5px rgba(0,0,0,0.06);
+  }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #0d9488 100%);
+    padding: 2.5rem 1.5rem 5.5rem;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: .75rem;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.8);
+    font-size: 1rem;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* ── MAIN CARD ── */
+  .main-wrap {
+    max-width: 780px;
+    margin: -3.5rem auto 3rem;
+    padding: 0 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap {
+    padding: 1.25rem 1.75rem .5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: .5rem;
+    font-weight: 500;
+  }
+  .progress-track {
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c3aed, #0d9488);
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+
+  /* ── STEP PANELS ── */
+  .step-panel {
+    display: none;
+    padding: 2rem 1.75rem;
+    animation: fadeIn .3s ease;
+  }
+  .step-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    background: var(--accent-bg);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  .step-tag.teal { color: var(--teal-text); background: var(--teal-bg); }
+  .step-tag.orange { color: var(--orange); background: var(--orange-bg); }
+
+  .step-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: .4rem;
+    line-height: 1.3;
+  }
+  .step-sub {
+    color: var(--text-secondary);
+    font-size: .93rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── SOURCE TYPE CARDS ── */
+  .source-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .source-card {
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+    position: relative;
+  }
+  .source-card:hover { border-color: var(--accent-light); background: var(--accent-bg); }
+  .source-card.selected { border-color: var(--accent); background: var(--accent-bg); }
+  .source-card .sc-icon { font-size: 2rem; margin-bottom: .5rem; display: block; }
+  .source-card .sc-title { font-weight: 700; font-size: .95rem; color: var(--text-primary); }
+  .source-card .sc-desc { font-size: .8rem; color: var(--text-secondary); margin-top: .25rem; }
+  .source-card .check-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 11px;
+  }
+  .source-card.selected .check-badge { display: flex; }
+
+  /* ── TEXTAREA & INPUTS ── */
+  .field-group { margin-bottom: 1.25rem; }
+  .field-label {
+    display: block;
+    font-weight: 600;
+    font-size: .88rem;
+    color: var(--text-secondary);
+    margin-bottom: .4rem;
+  }
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: .75rem 1rem;
+    font-family: 'Heebo', sans-serif;
+    font-size: .93rem;
+    color: var(--text-primary);
+    background: var(--surface);
+    resize: vertical;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,58,237,.12);
+  }
+  textarea { min-height: 120px; }
+
+  /* ── QUESTION STEP ── */
+  .question-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+  }
+  .question-icon.purple { background: var(--accent-bg); }
+  .question-icon.teal   { background: var(--teal-bg); }
+  .question-icon.orange { background: var(--orange-bg); }
+  .question-icon.green  { background: var(--success-bg); }
+
+  .hint-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: .75rem 1rem;
+    font-size: .83rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+  }
+  .hint-box strong { color: var(--text-primary); }
+
+  /* ── AI LITERACY SCALE ── */
+  .scale-cards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: .6rem;
+    margin-bottom: 1.5rem;
+  }
+  @media(max-width:500px) { .scale-cards { grid-template-columns: repeat(5,1fr); gap:.35rem; } }
+  .scale-card {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .6rem .3rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .scale-card:hover { border-color: var(--accent-light); background: var(--accent-bg); }
+  .scale-card.selected { border-color: var(--accent); background: var(--accent-bg); }
+  .scale-card .sc-num {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+  }
+  .scale-card .sc-label { font-size: .7rem; color: var(--text-secondary); line-height: 1.3; margin-top: 2px; }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex;
+    gap: .75rem;
+    margin-top: 1.75rem;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: .7rem 1.4rem;
+    border-radius: var(--radius-sm);
+    font-family: 'Heebo', sans-serif;
+    font-size: .93rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #7c3aed, #0d9488);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(124,58,237,.3);
+  }
+  .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn-ghost {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .btn-ghost:hover { border-color: #9ca3af; background: var(--surface2); }
+  .btn-copy {
+    background: var(--teal-bg);
+    border: 1.5px solid #99f6e4;
+    color: var(--teal-text);
+  }
+  .btn-copy:hover { background: #ccfbf1; }
+  .btn-restart {
+    background: var(--orange-bg);
+    border: 1.5px solid #fed7aa;
+    color: var(--orange);
+  }
+  .btn-restart:hover { background: #ffedd5; }
+
+  /* ── OUTPUT ── */
+  .output-section {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-top: 1rem;
+    white-space: pre-wrap;
+    font-size: .93rem;
+    line-height: 1.85;
+    color: var(--text-primary);
+    position: relative;
+  }
+
+  .output-section h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent-text);
+    margin-bottom: .5rem;
+    margin-top: 1.25rem;
+    border-bottom: 2px solid var(--accent-bg);
+    padding-bottom: .35rem;
+  }
+  .output-section h2:first-child { margin-top: 0; }
+  .output-section h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--teal-text);
+    margin-top: 1rem;
+    margin-bottom: .3rem;
+  }
+  .output-section ul { padding-right: 1.25rem; }
+  .output-section li { margin-bottom: .3rem; }
+  .output-section p { margin-bottom: .6rem; }
+  .output-section .tag {
+    display: inline-block;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    font-size: .78rem;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin: 2px 2px;
+  }
+  .output-section .tag.teal { background: var(--teal-bg); color: var(--teal-text); }
+  .output-section .tag.orange { background: var(--orange-bg); color: var(--orange); }
+
+  .loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .loading-dots span {
+    width: 7px; height: 7px;
+    background: #fff;
+    border-radius: 50%;
+    animation: bounce 1.1s infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: .2s; }
+  .loading-dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce {
+    0%,80%,100% { transform: scale(.7); opacity:.5; }
+    40% { transform: scale(1); opacity:1; }
+  }
+
+  /* ── SUMMARY CHIPS ── */
+  .summary-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: 1rem 1.75rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .sum-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 11px;
+  }
+  .sum-chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  @media(max-width:600px) {
+    .source-cards { grid-template-columns: 1fr; }
+    .step-panel { padding: 1.5rem 1.25rem; }
+    .progress-bar-wrap { padding: 1rem 1.25rem .5rem; }
+    .summary-row { padding: .75rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">✦ מרכז טק – כלי פדגוגי</div>
+  <h1>בונה המטלות החכם</h1>
+  <p>בנה מטלה מעוצבת ומותאמת מתוך מטלה קיימת או סילבוס, בעזרת שאלות מנחות</p>
+</div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+  <div class="card" id="mainCard">
+
+    <!-- PROGRESS -->
+    <div class="progress-bar-wrap" id="progressWrap">
+      <div class="progress-labels">
+        <span id="stepLabel">שלב 1 מתוך 7</span>
+        <span id="stepPct">14%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:14%"></div>
+      </div>
+    </div>
+
+    <!-- SUMMARY CHIPS (hidden until step 2+) -->
+    <div class="summary-row" id="summaryRow" style="display:none"></div>
+
+    <!-- ════ STEP 0: Source type ════ -->
+    <div class="step-panel active" id="step0">
+      <div class="step-tag">✦ נקודת מוצא</div>
+      <div class="step-title">מאיפה נתחיל?</div>
+      <div class="step-sub">בחר/י את סוג החומר ממנו תרצה/י לבנות את המטלה</div>
+
+      <div class="source-cards">
+        <div class="source-card" onclick="selectSource('assignment',this)">
+          <div class="check-badge">✓</div>
+          <span class="sc-icon">📄</span>
+          <div class="sc-title">מטלה קיימת</div>
+          <div class="sc-desc">יש לי מטלה שרוצה לשפר, להרחיב או להתאים</div>
+        </div>
+        <div class="source-card" onclick="selectSource('syllabus',this)">
+          <div class="check-badge">✓</div>
+          <span class="sc-icon">📚</span>
+          <div class="sc-title">סילבוס / תוכנית לימודים</div>
+          <div class="sc-desc">יש לי סילבוס ורוצה לגזור ממנו מטלה חדשה</div>
+        </div>
+      </div>
+
+      <div class="field-group" id="sourceInputWrap" style="display:none">
+        <label class="field-label" id="sourceInputLabel">הדבק/י את הטקסט כאן</label>
+        <textarea id="sourceText" placeholder="הדבק/י כאן את תוכן המטלה או הסילבוס..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="step0Next" onclick="goNext(0)" disabled>
+          המשך <span>←</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ════ STEP 1: Central challenge ════ -->
+    <div class="step-panel" id="step1">
+      <div class="question-icon purple">🎯</div>
+      <div class="step-tag">שאלה 1 מתוך 5</div>
+      <div class="step-title">מה האתגר המרכזי במטלה הנוכחית?</div>
+      <div class="hint-box">
+        <strong>מה לכלול:</strong> תאר/י את הבעיה, האתגר הקוגניטיבי או הפרויקטלי שאיתם הסטודנט יתמודד. מה "גרעין" המשימה?
+      </div>
+      <div class="field-group">
+        <textarea id="q1" rows="5" placeholder="לדוגמה: הסטודנט יידרש לנתח מקרה עסקי מורכב ולהציע פתרון מבוסס נתונים..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goNext(1)">המשך ←</button>
+        <button class="btn btn-ghost" onclick="goBack(1)">← חזרה</button>
+      </div>
+    </div>
+
+    <!-- ════ STEP 2: Knowledge ════ -->
+    <div class="step-panel" id="step2">
+      <div class="question-icon teal">🧠</div>
+      <div class="step-tag teal">שאלה 2 מתוך 5</div>
+      <div class="step-title">מה חשוב שהסטודנט ידע אחרי סיום המטלה?</div>
+      <div class="hint-box">
+        <strong>מושגים, תכנים ועקרונות:</strong> אילו ידע תיאורטי או מושגי ייצאו מהמטלה? מה הסטודנט יוכל לתאר, להסביר, להגדיר?
+      </div>
+      <div class="field-group">
+        <textarea id="q2" rows="5" placeholder="לדוגמה: הסטודנט ידע להגדיר מה זה ROI, יבין את מחזור חיי המוצר, ויכיר את מודל SWOT..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goNext(2)">המשך ←</button>
+        <button class="btn btn-ghost" onclick="goBack(2)">← חזרה</button>
+      </div>
+    </div>
+
+    <!-- ════ STEP 3: Skills ════ -->
+    <div class="step-panel" id="step3">
+      <div class="question-icon orange">⚙️</div>
+      <div class="step-tag orange">שאלה 3 מתוך 5</div>
+      <div class="step-title">אילו מיומנויות הסטודנט יפתח ויתרגל?</div>
+      <div class="hint-box">
+        <strong>מיומנויות = "לעשות":</strong> חשב/י על מה שהסטודנט יעשה בפועל – ניתוח, כתיבה, מחקר, הצגה, שיתוף פעולה, חשיבה ביקורתית...
+      </div>
+      <div class="field-group">
+        <textarea id="q3" rows="5" placeholder="לדוגמה: כתיבה אקדמית, ניתוח נתונים כמותיים, עבודת צוות, הצגה בעל-פה, שימוש בכלי AI..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goNext(3)">המשך ←</button>
+        <button class="btn btn-ghost" onclick="goBack(3)">← חזרה</button>
+      </div>
+    </div>
+
+    <!-- ════ STEP 4: Success ════ -->
+    <div class="step-panel" id="step4">
+      <div class="question-icon green">🏆</div>
+      <div class="step-tag" style="color:var(--success);background:var(--success-bg)">שאלה 4 מתוך 5</div>
+      <div class="step-title">מה ייחשב הצלחה? מה ההישג הנדרש בסיום?</div>
+      <div class="hint-box">
+        <strong>קריטריוני הצלחה:</strong> מה הסטודנט יציג, ימסור או ידגים כדי שתדע/י שהמטרה הושגה? מה הפלט הסופי?
+      </div>
+      <div class="field-group">
+        <textarea id="q4" rows="5" placeholder="לדוגמה: הגשת דוח 2,000 מילה עם ניתוח מלא, כולל המלצות מעשיות וביבליוגרפיה, שמציג הבנה עמוקה של הנושא..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goNext(4)">המשך ←</button>
+        <button class="btn btn-ghost" onclick="goBack(4)">← חזרה</button>
+      </div>
+    </div>
+
+    <!-- ════ STEP 5: Extra notes ════ -->
+    <div class="step-panel" id="step5">
+      <div class="question-icon purple">💡</div>
+      <div class="step-tag">שאלה 5 מתוך 5</div>
+      <div class="step-title">האם יש דגשים נוספים לפני שנתחיל?</div>
+      <div class="hint-box">
+        <strong>אופציונלי לחלוטין:</strong> קהל יעד, רמת הקורס, אילוצים מיוחדים, כלים מותרים / אסורים, שיקולים מגוניים, שילוב AI, אורך מוגדר וכו'.
+      </div>
+      <div class="field-group">
+        <textarea id="q5" rows="5" placeholder="לדוגמה: קורס ראשון שנה, עד 10 עמודים, מותר להשתמש ב-ChatGPT אך חובה לציין, עבודה יחידנית..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goNext(5)">המשך ←</button>
+        <button class="btn btn-ghost" onclick="goBack(5)">← חזרה</button>
+      </div>
+    </div>
+
+    <!-- ════ STEP 6: AI Literacy ════ -->
+    <div class="step-panel" id="step6">
+      <div class="question-icon purple">🤖</div>
+      <div class="step-tag">התאמה אישית</div>
+      <div class="step-title">מהי רמת האוריינות הדיגיטלית שלך בבינה מלאכותית?</div>
+      <div class="step-sub">כדי שנוכל להתאים את הפלט בצורה הטובה ביותר עבורך</div>
+
+      <div class="scale-cards">
+        <div class="scale-card" onclick="selectLiteracy(1,this)">
+          <span class="sc-num">1</span>
+          <span class="sc-label">בכלל לא משתמש/ת ב-AI</span>
+        </div>
+        <div class="scale-card" onclick="selectLiteracy(2,this)">
+          <span class="sc-num">2</span>
+          <span class="sc-label">אחת לחודש</span>
+        </div>
+        <div class="scale-card" onclick="selectLiteracy(3,this)">
+          <span class="sc-num">3</span>
+          <span class="sc-label">שלוש פעמים בשבוע</span>
+        </div>
+        <div class="scale-card" onclick="selectLiteracy(4,this)">
+          <span class="sc-num">4</span>
+          <span class="sc-label">אחת לשבוע</span>
+        </div>
+        <div class="scale-card" onclick="selectLiteracy(5,this)">
+          <span class="sc-num">5</span>
+          <span class="sc-label">לפחות פעמיים ביום</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="step6Next" onclick="buildOutput()" disabled>
+          <span id="buildBtnText">צור מטלה מעוצבת ✨</span>
+        </button>
+        <button class="btn btn-ghost" onclick="goBack(6)">← חזרה</button>
+      </div>
+    </div>
+
+    <!-- ════ STEP 7: OUTPUT ════ -->
+    <div class="step-panel" id="step7">
+      <div class="step-tag teal">✓ המטלה מוכנה</div>
+      <div class="step-title">המטלה המעוצבת שלך</div>
+      <div class="step-sub" id="outputSubtitle">מותאמת לפי כל הפרמטרים שמסרת</div>
+
+      <div class="output-section" id="outputContent"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-copy" onclick="copyOutput()">📋 העתק למסמך</button>
+        <button class="btn btn-restart" onclick="restart()">🔄 בנה מטלה חדשה</button>
+        <button class="btn btn-ghost" onclick="goBack(7)">← ערוך תשובות</button>
+      </div>
+    </div>
+
+  </div><!-- /card -->
+</div><!-- /main-wrap -->
+
+<script>
+// ── STATE ──
+const state = {
+  sourceType: null,
+  sourceText: '',
+  q1: '', q2: '', q3: '', q4: '', q5: '',
+  aiLiteracy: null
+};
+
+const STEPS = 8; // 0..7
+
+// ── SOURCE SELECTION ──
+function selectSource(type, el) {
+  state.sourceType = type;
+  document.querySelectorAll('.source-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+
+  const wrap = document.getElementById('sourceInputWrap');
+  const label = document.getElementById('sourceInputLabel');
+  wrap.style.display = 'block';
+  label.textContent = type === 'assignment'
+    ? 'הדבק/י את תוכן המטלה הקיימת'
+    : 'הדבק/י את תוכן הסילבוס / תוכנית הלימודים';
+
+  document.getElementById('sourceText').addEventListener('input', updateStep0Next);
+  updateStep0Next();
+}
+
+function updateStep0Next() {
+  const txt = document.getElementById('sourceText').value.trim();
+  document.getElementById('step0Next').disabled = !state.sourceType || txt.length < 20;
+}
+
+// ── AI LITERACY ──
+function selectLiteracy(val, el) {
+  state.aiLiteracy = val;
+  document.querySelectorAll('.scale-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('step6Next').disabled = false;
+}
+
+// ── NAVIGATION ──
+function goNext(from) {
+  if (from === 0) {
+    state.sourceText = document.getElementById('sourceText').value.trim();
+  }
+  if (from >= 1 && from <= 5) {
+    state['q' + from] = document.getElementById('q' + from).value.trim();
+  }
+
+  const next = from + 1;
+  showStep(next);
+  updateProgress(next);
+  updateSummary(next);
+}
+
+function goBack(from) {
+  const prev = from - 1;
+  showStep(prev);
+  updateProgress(prev);
+  updateSummary(prev);
+}
+
+function showStep(idx) {
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('step' + idx).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(step) {
+  const pct = Math.round((step / (STEPS - 1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('stepLabel').textContent = `שלב ${step + 1} מתוך ${STEPS}`;
+  document.getElementById('stepPct').textContent = pct + '%';
+}
+
+function updateSummary(step) {
+  const row = document.getElementById('summaryRow');
+  if (step < 1) { row.style.display = 'none'; return; }
+  row.style.display = 'flex';
+
+  const chips = [];
+  if (state.sourceType) {
+    chips.push({ color: '#7c3aed', label: state.sourceType === 'assignment' ? '📄 מטלה קיימת' : '📚 סילבוס' });
+  }
+  if (state.q1) chips.push({ color: '#0d9488', label: '🎯 אתגר הוגדר' });
+  if (state.q2) chips.push({ color: '#0d9488', label: '🧠 ידע הוגדר' });
+  if (state.q3) chips.push({ color: '#ea580c', label: '⚙️ מיומנויות הוגדרו' });
+  if (state.q4) chips.push({ color: '#16a34a', label: '🏆 הצלחה הוגדרה' });
+  if (state.aiLiteracy) chips.push({ color: '#7c3aed', label: `🤖 רמה ${state.aiLiteracy}` });
+
+  row.innerHTML = chips.map(c =>
+    `<div class="sum-chip"><div class="dot" style="background:${c.color}"></div>${c.label}</div>`
+  ).join('');
+}
+
+// ── BUILD OUTPUT ──
+function buildOutput() {
+  state.q5 = document.getElementById('q5').value.trim();
+  showStep(7);
+  updateProgress(7);
+  updateSummary(7);
+
+  const btn = document.getElementById('buildBtnText');
+  btn.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+
+  setTimeout(() => {
+    const html = generateAssignment();
+    document.getElementById('outputContent').innerHTML = html;
+    btn.textContent = 'צור מטלה מעוצבת ✨';
+
+    // subtitle based on literacy
+    const literacyLabels = {
+      1: 'מותאמת לאוריינות AI בסיסית – ללא הנחות מקדימות',
+      2: 'מותאמת לשימוש מזדמן ב-AI',
+      3: 'מותאמת לשימוש שבועי ב-AI',
+      4: 'מותאמת לשימוש קבוע ב-AI',
+      5: 'מותאמת לשימוש מתקדם ויומיומי ב-AI'
+    };
+    document.getElementById('outputSubtitle').textContent =
+      'מותאמת לפי כל הפרמטרים שמסרת | ' + (literacyLabels[state.aiLiteracy] || '');
+  }, 900);
+}
+
+// ── GENERATE HTML ASSIGNMENT ──
+function generateAssignment() {
+  const sourceLabel = state.sourceType === 'assignment' ? 'מטלה קיימת' : 'סילבוס / תוכנית לימודים';
+  const ai = state.aiLiteracy;
+
+  // AI section based on literacy level
+  const aiSection = (() => {
+    if (ai <= 1) return `
+<h2>🤖 שימוש בכלי בינה מלאכותית</h2>
+<p>אין צורך בשימוש בכלי AI לביצוע מטלה זו. אם תרצו/תרצי להשתמש בכלים דיגיטליים, מומלץ להתייעץ עם המרצה מראש.</p>`;
+    if (ai === 2) return `
+<h2>🤖 שימוש בכלי בינה מלאכותית</h2>
+<p>ניתן להשתמש בכלי AI כגון ChatGPT לצורך סיעור מוחות ראשוני בלבד. <strong>חובה לציין</strong> כל שימוש בכלים אלו ולהסביר כיצד נעשה בהם שימוש. התוצרים הסופיים חייבים לשקף את מחשבתכם/ן העצמאית.</p>`;
+    if (ai === 3) return `
+<h2>🤖 שימוש בכלי בינה מלאכותית</h2>
+<p>שימוש בכלי AI מותר ומעודד לצורך:</p>
+<ul>
+<li>סיעור מוחות ואיסוף רעיונות ראשוניים</li>
+<li>סיכום מקורות ספרות</li>
+<li>עריכה לשונית של הטקסט</li>
+</ul>
+<p>יש לכלול נספח "דיווח שימוש ב-AI" שמתאר אילו כלים נוצלו, כיצד, ומה הייתה תרומתכם/ן האישית.</p>`;
+    if (ai === 4) return `
+<h2>🤖 שימוש בכלי בינה מלאכותית</h2>
+<p>שימוש מושכל ב-AI הוא חלק מהמטלה. מומלץ לנצל כלים כגון Claude, ChatGPT, Perplexity לצורכי מחקר, ניסוח וניתוח. <strong>נדרש:</strong></p>
+<ul>
+<li>תיעוד הפרומפטים המרכזיים ששימשו אתכם/ן</li>
+<li>הסבר על הניסוח מחדש שביצעתם/ן לפלטי ה-AI</li>
+<li>ביקורת עצמית: היכן ה-AI עזר והיכן לא היה מדויק</li>
+</ul>`;
+    return `
+<h2>🤖 שימוש מתקדם בכלי בינה מלאכותית</h2>
+<p>כמשתמש/ת מתקדם/ת ב-AI, מצופה ממך לשלב כלים אלו באופן מתוחכם:</p>
+<ul>
+<li>שרשרות פרומפטים (prompt chaining) לניתוח מורכב</li>
+<li>שימוש בכלים ייעודיים לתחום (Perplexity, Elicit, ResearchRabbit)</li>
+<li>הפקת תובנות שחורגות מהפלט הגולמי של ה-AI</li>
+<li>נספח מפורט: ארכיטקטורת ה-AI שבה השתמשת ומה למדת ממנה</li>
+</ul>`;
+  })();
+
+  // Build full output
+  return `
+<h2>📌 פרטי המטלה</h2>
+<p><strong>מקור:</strong> <span class="tag">${sourceLabel}</span></p>
+${state.sourceText ? `<p><strong>תקציר המקור:</strong> ${state.sourceText.substring(0, 200)}${state.sourceText.length > 200 ? '...' : ''}</p>` : ''}
+
+<h2>🎯 האתגר המרכזי</h2>
+<p>${state.q1 || '<em>(לא הוזן)</em>'}</p>
+
+<h2>🧠 יעדי ידע – מה הסטודנט ידע בסיום</h2>
+<p>${state.q2 || '<em>(לא הוזן)</em>'}</p>
+
+<h2>⚙️ מיומנויות שיפותחו ויתורגלו</h2>
+<p>${state.q3 || '<em>(לא הוזן)</em>'}</p>
+
+<h2>🏆 קריטריוני הצלחה</h2>
+<p>${state.q4 || '<em>(לא הוזן)</em>'}</p>
+
+${state.q5 ? `<h2>💡 דגשים נוספים</h2><p>${state.q5}</p>` : ''}
+
+${aiSection}
+
+<h2>📋 הנחיות הגשה מוצעות</h2>
+<ul>
+<li>קרא/י את כל ההנחיות לפני שמתחילים</li>
+<li>ודא/י שהתוצר עונה על כל קריטריוני ההצלחה שפורטו</li>
+<li>בדוק/י את העבודה לפני הגשה – שגיאות כתיב, ציטוטים, פורמט</li>
+<li>הגש/י בפורמט המצוין על-ידי המרצה (PDF / Word / קישור)</li>
+</ul>
+
+<h2>💬 הצעה לפרומפט AI (לסטודנטים)</h2>
+<p>אם תרצו להתחיל עם AI, אפשר להשתמש בפרומפט הבא:</p>
+<blockquote style="background:var(--accent-bg);border-right:3px solid var(--accent);padding:.75rem 1rem;border-radius:0 8px 8px 0;font-size:.88rem;margin:.5rem 0;color:var(--accent-text)">
+"אני סטודנט/ית בקורס ___. המטלה שלי היא: ${(state.q1 || 'כמתואר').substring(0, 100)}. המטרה שלי היא: ${(state.q4 || 'להצליח במטלה').substring(0, 80)}. תעזור לי להבין את הנושא ולמפות את הנקודות המרכזיות שעלי לכסות. אל תכתוב את המטלה במקומי."
+</blockquote>
+
+<p style="margin-top:1.25rem;font-size:.82rem;color:var(--text-muted);text-align:center">
+נוצר בעזרת <strong>בונה המטלות החכם</strong> | מרכז טק © ${new Date().getFullYear()}
+</p>`.trim();
+}
+
+// ── COPY ──
+function copyOutput() {
+  const el = document.getElementById('outputContent');
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-copy');
+    const orig = btn.textContent;
+    btn.textContent = '✓ הועתק!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+// ── RESTART ──
+function restart() {
+  Object.assign(state, { sourceType: null, sourceText: '', q1:'', q2:'', q3:'', q4:'', q5:'', aiLiteracy: null });
+  document.querySelectorAll('textarea').forEach(t => t.value = '');
+  document.querySelectorAll('.source-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.scale-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('sourceInputWrap').style.display = 'none';
+  document.getElementById('step0Next').disabled = true;
+  document.getElementById('step6Next').disabled = true;
+  document.getElementById('outputContent').innerHTML = '';
+  showStep(0);
+  updateProgress(0);
+  document.getElementById('summaryRow').style.display = 'none';
+}
+</script>
+</body>
+</html>
